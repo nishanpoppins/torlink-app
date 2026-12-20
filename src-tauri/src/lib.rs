@@ -9,7 +9,8 @@ use std::time::Duration;
 
 use librqbit::api::TorrentIdOrHash;
 use librqbit::{
-    AddTorrent, AddTorrentOptions, CreateTorrentOptions, ManagedTorrent, Session, SessionOptions,
+    AddTorrent, AddTorrentOptions, CreateTorrentOptions, DhtSessionConfig, ManagedTorrent, Session,
+    SessionOptions,
     SessionPersistenceConfig,
 };
 
@@ -43,6 +44,14 @@ impl AppState {
                         folder: Some(self.session_dir.clone()),
                     }),
                     fastresume: true,
+                    // Android has no project directory for DHT persistence
+                    // ("cannot determine project directory for com.rqbit.dht"),
+                    // so run DHT without persistence there.
+                    #[cfg(target_os = "android")]
+                    dht: Some(DhtSessionConfig {
+                        persistence: None,
+                        ..Default::default()
+                    }),
                     ..Default::default()
                 };
                 Session::new_with_opts(self.download_dir.clone(), opts)
