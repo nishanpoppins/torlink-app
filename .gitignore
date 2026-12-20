@@ -1,5 +1,7 @@
 node_modules/
 dist/
 build/icon.png
+src-tauri/target/
+src-tauri/gen/
 .DS_Store
 *.log

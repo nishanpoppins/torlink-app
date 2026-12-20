@@ -286,7 +286,15 @@ let dragDepth = 0;
 window.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; $('#dropOverlay').classList.remove('hidden'); });
 window.addEventListener('dragleave', e => { e.preventDefault(); if (--dragDepth <= 0) { dragDepth = 0; $('#dropOverlay').classList.add('hidden'); } });
 window.addEventListener('dragover', e => e.preventDefault());
-window.addEventListener('drop', async e => {
+async function handleDroppedPaths(paths) {
+  if (!paths.length) { toast('· drop a .torrent file to add it'); return; }
+  try {
+    await api.addTorrentPaths(paths);
+    showView('downloads');
+    toast('↓ downloading');
+  } catch (err) { toast(`✗ ${err.message || err}`); }
+}
+window.addEventListener('drop', e => {
   e.preventDefault();
   dragDepth = 0;
   $('#dropOverlay').classList.add('hidden');
@@ -294,13 +302,10 @@ window.addEventListener('drop', async e => {
     .filter(f => f.name.toLowerCase().endsWith('.torrent'))
     .map(f => api.pathForFile(f))
     .filter(Boolean);
-  if (!paths.length) { toast('· drop a .torrent file to add it'); return; }
-  try {
-    await api.addTorrentPaths(paths);
-    showView('downloads');
-    toast('↓ downloading');
-  } catch (err) { toast(`✗ ${err.message || err}`); }
+  handleDroppedPaths(paths);
 });
+// Tauri native drag & drop delivers real file paths.
+if (api.onDropPaths) api.onDropPaths(handleDroppedPaths);
 
 // ---------- keyboard, like the TUI ----------
 document.addEventListener('keydown', e => {

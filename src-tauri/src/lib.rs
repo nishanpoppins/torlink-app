@@ -1,0 +1,494 @@
+// torlink for Mac — Tauri backend.
+// Owns the real torrent engine (librqbit over TCP/uTP/DHT, like a desktop
+// client) and exposes a small command API to the terminal-feel UI.
+// Tauri uses macOS WKWebView, so the whole app is a few MB — no Electron.
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::time::Duration;
+
+use librqbit::api::TorrentIdOrHash;
+use librqbit::{
+    AddTorrent, AddTorrentOptions, CreateTorrentOptions, ManagedTorrent, Session, SessionOptions,
+    SessionPersistenceConfig,
+};
+
+type ManagedTorrentHandle = Arc<ManagedTorrent>;
+use serde::Serialize;
+use tauri::{AppHandle, Emitter, Manager, State};
+use tauri_plugin_dialog::DialogExt;
+use tokio::sync::OnceCell;
+
+const TRACKERS: [&str; 3] = [
+    "udp://tracker.opentrackr.org:1337/announce",
+    "udp://open.stealth.si:80/announce",
+    "udp://tracker.torrent.eu.org:451/announce",
+];
+
+pub struct AppState {
+    session: OnceCell<Arc<Session>>,
+    download_dir: PathBuf,
+    session_dir: PathBuf,
+}
+
+impl AppState {
+    async fn session(&self) -> Result<Arc<Session>, String> {
+        self.session
+            .get_or_try_init(|| async {
+                std::fs::create_dir_all(&self.download_dir).map_err(|e| e.to_string())?;
+                std::fs::create_dir_all(&self.session_dir).map_err(|e| e.to_string())?;
+                let opts = SessionOptions {
+                    // Remember torrents across restarts; fastresume skips re-checking.
+                    persistence: Some(SessionPersistenceConfig::Json {
+                        folder: Some(self.session_dir.clone()),
+                    }),
+                    fastresume: true,
+                    ..Default::default()
+                };
+                Session::new_with_opts(self.download_dir.clone(), opts)
+                    .await
+                    .map_err(|e| format!("{e:#}"))
+            })
+            .await
+            .cloned()
+    }
+}
+
+// ---- state pushed to the UI (same shape the Electron build used) ----
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct FileState {
+    name: String,
+    path: String,
+    length: u64,
+    progress: f64,
+}
+
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct TorrentState {
+    info_hash: String,
+    name: String,
+    #[serde(rename = "magnetURI")]
+    magnet_uri: String,
+    progress: f64,
+    downloaded: u64,
+    uploaded: u64,
+    length: u64,
+    download_speed: f64,
+    upload_speed: f64,
+    num_peers: u32,
+    time_remaining: Option<u64>, // ms
+    done: bool,
+    paused: bool,
+    seeding: bool,
+    path: String,
+    files: Vec<FileState>,
+}
+
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct AppSnapshot {
+    torrents: Vec<TorrentState>,
+    download_speed: f64,
+    upload_speed: f64,
+    download_dir: String,
+}
+
+fn magnet_uri(handle: &ManagedTorrentHandle) -> String {
+    let mut uri = format!("magnet:?xt=urn:btih:{}", handle.info_hash().as_string());
+    if let Some(name) = handle.name() {
+        uri.push_str(&format!("&dn={}", urlencoding(&name)));
+    }
+    for tr in TRACKERS {
+        uri.push_str(&format!("&tr={}", urlencoding(tr)));
+    }
+    uri
+}
+
+fn urlencoding(s: &str) -> String {
+    let mut out = String::new();
+    for b in s.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                out.push(b as char)
+            }
+            _ => out.push_str(&format!("%{b:02X}")),
+        }
+    }
+    out
+}
+
+fn serialize(handle: &ManagedTorrentHandle) -> TorrentState {
+    let stats = handle.stats();
+    let paused = handle.is_paused();
+    let (download_speed, upload_speed, num_peers, time_remaining) = match &stats.live {
+        Some(live) => (
+            live.download_speed.mbps * 1024.0 * 1024.0,
+            live.upload_speed.mbps * 1024.0 * 1024.0,
+            live.snapshot.peer_stats.live,
+            {
+                let speed = live.download_speed.mbps * 1024.0 * 1024.0;
+                if speed > 0.0 && stats.total_bytes > stats.progress_bytes {
+                    Some(
+                        ((stats.total_bytes - stats.progress_bytes) as f64 / speed * 1000.0)
+                            as u64,
+                    )
+                } else {
+                    None
+                }
+            },
+        ),
+        None => (0.0, 0.0, 0, None),
+    };
+    let files = handle
+        .with_metadata(|m| {
+            m.file_infos
+                .iter()
+                .enumerate()
+                .map(|(i, fi)| FileState {
+                    name: fi
+                        .relative_filename
+                        .file_name()
+                        .map(|n| n.to_string_lossy().into_owned())
+                        .unwrap_or_else(|| fi.relative_filename.to_string_lossy().into_owned()),
+                    path: fi.relative_filename.to_string_lossy().into_owned(),
+                    length: fi.len,
+                    progress: if fi.len == 0 {
+                        1.0
+                    } else {
+                        stats
+                            .file_progress
+                            .get(i)
+                            .map(|have| *have as f64 / fi.len as f64)
+                            .unwrap_or(0.0)
+                    },
+                })
+                .collect::<Vec<_>>()
+        })
+        .unwrap_or_default();
+    TorrentState {
+        info_hash: handle.info_hash().as_string(),
+        name: handle.name().unwrap_or_else(|| "Fetching details…".into()),
+        magnet_uri: magnet_uri(handle),
+        progress: if stats.total_bytes == 0 {
+            0.0
+        } else {
+            stats.progress_bytes as f64 / stats.total_bytes as f64
+        },
+        downloaded: stats.progress_bytes,
+        uploaded: stats.uploaded_bytes,
+        length: stats.total_bytes,
+        download_speed,
+        upload_speed,
+        num_peers,
+        time_remaining,
+        done: stats.finished,
+        paused,
+        seeding: stats.finished && !paused,
+        path: handle.output_folder().to_string_lossy().into_owned(),
+        files,
+    }
+}
+
+async fn snapshot(state: &AppState) -> Result<AppSnapshot, String> {
+    let session = state.session().await?;
+    let torrents: Vec<TorrentState> = session.with_torrents(|it| {
+        it.map(|(_, handle)| serialize(handle)).collect()
+    });
+    Ok(AppSnapshot {
+        download_speed: torrents.iter().map(|t| t.download_speed).sum(),
+        upload_speed: torrents.iter().map(|t| t.upload_speed).sum(),
+        torrents,
+        download_dir: state.download_dir.to_string_lossy().into_owned(),
+    })
+}
+
+fn add_options() -> AddTorrentOptions {
+    AddTorrentOptions {
+        overwrite: true, // resume/seed files already on disk
+        ..Default::default()
+    }
+}
+
+async fn add(state: &AppState, add: AddTorrent<'_>) -> Result<TorrentState, String> {
+    let session = state.session().await?;
+    let handle = session
+        .add_torrent(add, Some(add_options()))
+        .await
+        .map_err(|e| format!("{e:#}"))?
+        .into_handle()
+        .ok_or_else(|| "could not add torrent".to_string())?;
+    Ok(serialize(&handle))
+}
+
+fn normalize_magnet(input: &str) -> Option<String> {
+    let s = input.trim();
+    if s.to_lowercase().starts_with("magnet:?") {
+        return Some(s.to_string());
+    }
+    let is_hex = s.len() == 40 && s.chars().all(|c| c.is_ascii_hexdigit());
+    let is_base32 = s.len() == 32
+        && s.chars()
+            .all(|c| c.is_ascii_alphanumeric() && !"0189".contains(c));
+    if is_hex || is_base32 {
+        let tr: String = TRACKERS
+            .iter()
+            .map(|t| format!("&tr={}", urlencoding(t)))
+            .collect();
+        return Some(format!("magnet:?xt=urn:btih:{s}{tr}"));
+    }
+    None
+}
+
+fn find(session: &Session, info_hash: &str) -> Result<ManagedTorrentHandle, String> {
+    let id = TorrentIdOrHash::parse(info_hash).map_err(|e| format!("{e:#}"))?;
+    session
+        .get(id)
+        .ok_or_else(|| "torrent not found".to_string())
+}
+
+// ---- commands used by the UI ----
+#[tauri::command]
+async fn add_magnet(state: State<'_, AppState>, input: String) -> Result<TorrentState, String> {
+    let magnet = normalize_magnet(&input)
+        .ok_or_else(|| "That does not look like a magnet link or infohash.".to_string())?;
+    add(&state, AddTorrent::from_url(magnet)).await
+}
+
+#[tauri::command]
+async fn add_torrent_url(state: State<'_, AppState>, url: String) -> Result<TorrentState, String> {
+    if !url.starts_with("https://") {
+        return Err("Only https torrent links are supported.".into());
+    }
+    add(&state, AddTorrent::from_url(url)).await
+}
+
+#[tauri::command]
+async fn add_torrent_paths(
+    state: State<'_, AppState>,
+    paths: Vec<String>,
+) -> Result<Vec<TorrentState>, String> {
+    let mut out = Vec::new();
+    for p in paths {
+        if p.to_lowercase().ends_with(".torrent") {
+            let bytes = std::fs::read(&p).map_err(|e| format!("{p}: {e}"))?;
+            out.push(add(&state, AddTorrent::from_bytes(bytes)).await?);
+        }
+    }
+    Ok(out)
+}
+
+#[tauri::command]
+async fn open_torrent_dialog(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<Vec<TorrentState>, String> {
+    let picked = app
+        .dialog()
+        .file()
+        .set_title("Open .torrent files")
+        .add_filter("Torrent files", &["torrent"])
+        .blocking_pick_files();
+    let Some(files) = picked else {
+        return Ok(Vec::new());
+    };
+    let paths: Vec<String> = files
+        .into_iter()
+        .filter_map(|f| f.into_path().ok())
+        .map(|p| p.to_string_lossy().into_owned())
+        .collect();
+    add_torrent_paths(state, paths).await
+}
+
+#[tauri::command]
+async fn seed_dialog(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<Option<TorrentState>, String> {
+    let picked = app
+        .dialog()
+        .file()
+        .set_title("Choose files to share")
+        .blocking_pick_files();
+    let Some(files) = picked else {
+        return Ok(None);
+    };
+    let paths: Vec<PathBuf> = files.into_iter().filter_map(|f| f.into_path().ok()).collect();
+    if paths.is_empty() {
+        return Ok(None);
+    }
+    // librqbit creates a torrent from one file or folder. For several files,
+    // copy them into a shared folder under ~/Downloads/torlink first.
+    let target: PathBuf = if paths.len() == 1 {
+        paths[0].clone()
+    } else {
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        let folder = state.download_dir.join(format!("shared-{stamp}"));
+        std::fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
+        for p in &paths {
+            if let Some(name) = p.file_name() {
+                std::fs::copy(p, folder.join(name)).map_err(|e| e.to_string())?;
+            }
+        }
+        folder
+    };
+    let session = state.session().await?;
+    let (_result, handle) = session
+        .create_and_serve_torrent(
+            &target,
+            CreateTorrentOptions {
+                name: None,
+                trackers: TRACKERS.iter().map(|t| t.to_string()).collect(),
+                piece_length: None,
+            },
+        )
+        .await
+        .map_err(|e| format!("{e:#}"))?;
+    Ok(Some(serialize(&handle)))
+}
+
+#[tauri::command]
+async fn pause(state: State<'_, AppState>, info_hash: String) -> Result<(), String> {
+    let session = state.session().await?;
+    let handle = find(&session, &info_hash)?;
+    session.pause(&handle).await.map_err(|e| format!("{e:#}"))
+}
+
+#[tauri::command]
+async fn resume(state: State<'_, AppState>, info_hash: String) -> Result<(), String> {
+    let session = state.session().await?;
+    let handle = find(&session, &info_hash)?;
+    session.unpause(&handle).await.map_err(|e| format!("{e:#}"))
+}
+
+#[tauri::command]
+async fn remove(
+    state: State<'_, AppState>,
+    info_hash: String,
+    delete_files: bool,
+) -> Result<(), String> {
+    let session = state.session().await?;
+    let id = TorrentIdOrHash::parse(&info_hash).map_err(|e| format!("{e:#}"))?;
+    session
+        .delete(id, delete_files)
+        .await
+        .map_err(|e| format!("{e:#}"))
+}
+
+#[tauri::command]
+fn reveal(state: State<'_, AppState>, file_path: Option<String>) {
+    let target = file_path
+        .map(PathBuf::from)
+        .filter(|p| p.exists())
+        .unwrap_or_else(|| state.download_dir.clone());
+    #[cfg(target_os = "macos")]
+    {
+        let _ = std::process::Command::new("open")
+            .arg("-R")
+            .arg(&target)
+            .spawn();
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = target;
+    }
+}
+
+#[tauri::command]
+fn open_downloads(#[allow(unused_variables)] state: State<'_, AppState>) {
+    #[cfg(target_os = "macos")]
+    {
+        let _ = std::fs::create_dir_all(&state.download_dir);
+        let _ = std::process::Command::new("open")
+            .arg(&state.download_dir)
+            .spawn();
+    }
+}
+
+#[tauri::command]
+fn copy(text: String) {
+    #[cfg(target_os = "macos")]
+    {
+        use std::io::Write;
+        if let Ok(mut child) = std::process::Command::new("pbcopy")
+            .stdin(std::process::Stdio::piped())
+            .spawn()
+        {
+            if let Some(stdin) = child.stdin.as_mut() {
+                let _ = stdin.write_all(text.as_bytes());
+            }
+            let _ = child.wait();
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = text;
+    }
+}
+
+#[tauri::command]
+async fn get_state(state: State<'_, AppState>) -> Result<AppSnapshot, String> {
+    snapshot(&state).await
+}
+
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
+            let download_dir = app
+                .path()
+                .download_dir()
+                .unwrap_or_else(|_| PathBuf::from("~/Downloads"))
+                .join("torlink");
+            let session_dir = app
+                .path()
+                .app_data_dir()
+                .unwrap_or_else(|_| download_dir.clone())
+                .join("session");
+            app.manage(AppState {
+                session: OnceCell::new(),
+                download_dir,
+                session_dir,
+            });
+            // Push live state to the UI once a second (progress, speeds, peers).
+            let handle = app.handle().clone();
+            tauri::async_runtime::spawn(async move {
+                // Warm up the session so persisted torrents resume on launch.
+                if let Some(state) = handle.try_state::<AppState>() {
+                    let _ = state.session().await;
+                }
+                loop {
+                    tokio::time::sleep(Duration::from_secs(1)).await;
+                    if let Some(state) = handle.try_state::<AppState>() {
+                        if let Ok(snap) = snapshot(&state).await {
+                            let _ = handle.emit("state", snap);
+                        }
+                    }
+                }
+            });
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            add_magnet,
+            add_torrent_url,
+            add_torrent_paths,
+            open_torrent_dialog,
+            seed_dialog,
+            pause,
+            resume,
+            remove,
+            reveal,
+            open_downloads,
+            copy,
+            get_state,
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running torlink");
+}
+
+// Keep Path referenced on non-macOS builds too.
+#[allow(dead_code)]
+fn _unused(_: &Path) {}
