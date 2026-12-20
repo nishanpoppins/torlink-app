@@ -1,7 +1,8 @@
-// torlink for Mac — Tauri backend.
+// torlink — Tauri backend.
 // Owns the real torrent engine (librqbit over TCP/uTP/DHT, like a desktop
 // client) and exposes a small command API to the terminal-feel UI.
-// Tauri uses macOS WKWebView, so the whole app is a few MB — no Electron.
+// Tauri uses the OS webview (WKWebView / WebView2 / Android WebView),
+// so the whole app is only a few MB.
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
@@ -53,7 +54,7 @@ impl AppState {
     }
 }
 
-// ---- state pushed to the UI (same shape the Electron build used) ----
+// ---- state pushed to the UI ----
 #[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 struct FileState {
@@ -391,7 +392,13 @@ fn reveal(state: State<'_, AppState>, file_path: Option<String>) {
             .arg(&target)
             .spawn();
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(target_os = "windows")]
+    {
+        let _ = std::process::Command::new("explorer")
+            .arg(format!("/select,{}", target.display()))
+            .spawn();
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     {
         let _ = target;
     }
@@ -406,6 +413,14 @@ fn open_downloads(#[allow(unused_variables)] state: State<'_, AppState>) {
             .arg(&state.download_dir)
             .spawn();
     }
+    #[cfg(target_os = "windows")]
+    {
+        let _ = std::fs::create_dir_all(&state.download_dir);
+        let _ = std::process::Command::new("explorer")
+            .arg(&state.download_dir)
+            .spawn();
+    }
+    // Android/other: no file-manager reveal; downloads live in app storage.
 }
 
 #[tauri::command]
@@ -423,7 +438,20 @@ fn copy(text: String) {
             let _ = child.wait();
         }
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(target_os = "windows")]
+    {
+        use std::io::Write;
+        if let Ok(mut child) = std::process::Command::new("clip")
+            .stdin(std::process::Stdio::piped())
+            .spawn()
+        {
+            if let Some(stdin) = child.stdin.as_mut() {
+                let _ = stdin.write_all(text.as_bytes());
+            }
+            let _ = child.wait();
+        }
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     {
         let _ = text;
     }
@@ -438,10 +466,16 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
+            // Desktop: ~/Downloads/torlink. Android has no shared Downloads
+            // dir via this API, so fall back to the app sandbox (app_data).
             let download_dir = app
                 .path()
                 .download_dir()
-                .unwrap_or_else(|_| PathBuf::from("~/Downloads"))
+                .unwrap_or_else(|_| {
+                    app.path()
+                        .app_data_dir()
+                        .unwrap_or_else(|_| PathBuf::from("torlink-downloads"))
+                })
                 .join("torlink");
             let session_dir = app
                 .path()

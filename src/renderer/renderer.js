@@ -1,5 +1,5 @@
 'use strict';
-/* torlink for Mac — terminal-feel UI: splash, sidebar, rows, keys.
+/* torlink — terminal-feel UI: splash, sidebar, rows, keys.
    Mouse works everywhere too; keys mirror the original TUI. */
 const $ = sel => document.querySelector(sel);
 const api = window.torlink;

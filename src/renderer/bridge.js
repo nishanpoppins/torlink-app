@@ -1,5 +1,5 @@
 'use strict';
-/* Tauri bridge: same window.torlink API the Electron preload exposed,
+/* Tauri bridge: exposes the window.torlink API to the UI,
    backed by Rust commands (src-tauri/src/lib.rs). */
 (function () {
   const invoke = window.__TAURI__.core.invoke;

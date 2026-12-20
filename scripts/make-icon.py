@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate build/icon.png (1024x1024) in the original torlink brand identity:
-near-black purple (#0a0810) rounded square, pixel alien (👾) in the lavender
+near-black purple (#0a0810) rounded square, pixel alien in the lavender
 gradient (#faf5ff -> #a78bfa -> #7d5dd7), sprout-green (#5ae87a) eyes.
 Run automatically in CI before packaging; locally: npm run icon (needs Pillow).
 """

@@ -1,1 +1,41 @@
-{"author":"Nishan","description":"torlink for Mac — a friendly torrent app. No terminal, no PowerShell. Search public-domain content, paste a magnet link, or drop a .torrent file.","devDependencies":{"@tauri-apps/cli":"^2.0.0"},"homepage":"https://github.com/nishanpoppins/torlink-mac","keywords":["torrent","torrent-client","magnet-links","macos","tauri","rust","downloader","open-source"],"license":"MIT","name":"torlink-mac","repository":{"type":"git","url":"https://github.com/nishanpoppins/torlink-mac.git"},"scripts":{"dist:mac":"bash scripts/build-mac.sh","icon":"python3 scripts/make-icon.py","start":"tauri dev"},"version":"0.2.0"}
+{
+  "author": "Nishan",
+  "description": "torlink \u2014 a friendly, lightweight torrent client & magnet link downloader for macOS, Windows and Android. No terminal, no PowerShell: search public-domain content, paste a magnet link, or drop a .torrent file.",
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  },
+  "homepage": "https://github.com/nishanpoppins/torlink-app#readme",
+  "keywords": [
+    "torrent",
+    "torrent-client",
+    "torrent-downloader",
+    "magnet-link",
+    "magnet-downloader",
+    "bittorrent",
+    "macos",
+    "windows",
+    "android",
+    "apple-silicon",
+    "tauri",
+    "rust",
+    "librqbit",
+    "downloader",
+    "open-source",
+    "public-domain"
+  ],
+  "license": "MIT",
+  "name": "torlink-app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nishanpoppins/torlink-app.git"
+  },
+  "scripts": {
+    "dist:mac": "bash scripts/build-mac.sh",
+    "icon": "python3 scripts/make-icon.py",
+    "start": "tauri dev"
+  },
+  "version": "0.2.0",
+  "bugs": {
+    "url": "https://github.com/nishanpoppins/torlink-app/issues"
+  }
+}

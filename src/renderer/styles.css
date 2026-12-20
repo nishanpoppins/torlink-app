@@ -46,6 +46,11 @@ button { font-family: var(--mono); }
 }
 .wordmark.big { font-size: clamp(17px, 3.4vw, 27px); text-align: left; }
 .wordmark .sprout { color: var(--sprout); -webkit-text-fill-color: var(--sprout); }
+.wordmark .sprout svg {
+  width: 1.2em; height: 1.07em; vertical-align: -0.18em;
+  /* keep the sprout solid green inside the gradient-clipped wordmark */
+  background: none;
+}
 
 /* splash */
 #splash { flex: 1; display: flex; align-items: center; justify-content: center; }
