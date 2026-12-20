@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src https://archive.org; style-src 'self'; script-src 'self'">
+  <title>torlink</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="titlebar">torlink</div>
+
+  <!-- Splash: like opening torlink in the terminal -->
+  <section id="splash">
+    <div class="splash-inner">
+      <pre class="wordmark big" aria-label="torlink"><span class="sprout">      🌱</span>
+ ▀█▀ █▀█ █▀█ █   █ █▄ █ █▄▀
+  █  █▄█ █▀▄ █▄▄ █ █ ▀█ █ █</pre>
+      <p class="tagline">A curated torrent downloader. <span class="dim">Now with buttons — no terminal.</span></p>
+      <p class="cats">movies&nbsp;&nbsp;·&nbsp;&nbsp;music&nbsp;&nbsp;·&nbsp;&nbsp;books&nbsp;&nbsp;·&nbsp;&nbsp;software</p>
+      <form id="splashForm" class="tbox search-tbox">
+        <span class="tbox-label">Search</span>
+        <span class="pointer">❯</span>
+        <input id="splashInput" type="text" placeholder="Search, paste a magnet, or drop a .torrent…" autocomplete="off" spellcheck="false" autofocus>
+      </form>
+      <p class="splash-hint"><b>↵</b> search&nbsp;&nbsp;·&nbsp;&nbsp;<b>⇥</b> browse&nbsp;&nbsp;·&nbsp;&nbsp;<b>?</b> keys</p>
+      <button id="browseBtn" class="textbtn">[ browse the library ]</button>
+    </div>
+  </section>
+
+  <!-- Main terminal-style layout: sidebar + pane + key bar -->
+  <div id="app" class="hidden">
+    <aside id="sidebar">
+      <pre class="wordmark" aria-label="torlink"><span class="sprout">      🌱</span>
+ ▀█▀ █▀█ █▀█ █   █ █▄ █ █▄▀
+  █  █▄█ █▀▄ █▄▄ █ █ ▀█ █ █</pre>
+      <nav id="sideNav">
+        <button data-nav="all" class="nav-item active"><span class="pointer">❯</span>All</button>
+        <button data-nav="movies" class="nav-item"><span class="pointer"></span>Movies</button>
+        <button data-nav="audio" class="nav-item"><span class="pointer"></span>Music</button>
+        <button data-nav="texts" class="nav-item"><span class="pointer"></span>Books</button>
+        <button data-nav="software" class="nav-item"><span class="pointer"></span>Software</button>
+        <div class="nav-rule"></div>
+        <button data-nav="downloads" class="nav-item"><span class="pointer"></span>Downloads <span id="dlCount" class="count"></span></button>
+        <button data-nav="seeding" class="nav-item"><span class="pointer"></span>Seeding <span id="seedCount" class="count"></span></button>
+        <button data-nav="share" class="nav-item"><span class="pointer"></span>Share mine</button>
+      </nav>
+      <div class="side-foot">
+        <div>↓ <b id="totalDown">0 B/s</b></div>
+        <div>↑ <b id="totalUp">0 B/s</b></div>
+        <div class="dim">free / public-domain<br>search · Internet Archive</div>
+      </div>
+    </aside>
+
+    <main id="pane">
+      <form id="searchForm" class="tbox search-tbox">
+        <span class="tbox-label">Search</span>
+        <span class="pointer">❯</span>
+        <input id="searchInput" type="text" placeholder="Search, paste a magnet, or drop a .torrent…" autocomplete="off" spellcheck="false">
+        <button type="submit" class="textbtn" title="Search (Enter)">↵</button>
+      </form>
+
+      <section id="view-browse" class="view">
+        <div class="tbox results-tbox">
+          <span class="tbox-label" id="resultsLabel">Latest</span>
+          <div class="table-head row-grid">
+            <span></span><span>#</span><span>Name</span><span class="r">Size</span><span class="r">DLs</span><span class="r">Src</span>
+          </div>
+          <div id="results"></div>
+          <div id="resultsEmpty" class="empty-line dim">· searching…</div>
+        </div>
+        <p class="pane-hint dim">click a row to select · double-click or press <b>d</b> to download · <b>space</b> marks several · drop .torrent files anywhere</p>
+      </section>
+
+      <section id="view-downloads" class="view hidden">
+        <div class="tbox">
+          <span class="tbox-label" id="downloadsLabel">Downloads</span>
+          <div id="downloadsList"></div>
+          <div id="downloadsEmpty" class="empty-line dim">· nothing downloading yet — press <b>/</b> and search, or paste a magnet above</div>
+          <div id="recentWrap" class="hidden">
+            <div class="section-line">Recently downloaded</div>
+            <div id="recentList"></div>
+          </div>
+        </div>
+        <div class="pane-actions">
+          <button class="textbtn" id="openFolderBtn">[e] open folder</button>
+          <span class="dim">saves to ~/Downloads/torlink · resumes after restart</span>
+        </div>
+      </section>
+
+      <section id="view-seeding" class="view hidden">
+        <div class="tbox">
+          <span class="tbox-label" id="seedingLabel">Seeding</span>
+          <div id="seedingList"></div>
+          <div id="seedingEmpty" class="empty-line dim">· nothing seeding yet — finished downloads share back from here</div>
+        </div>
+        <p class="pane-hint dim">seeding keeps torrents alive for the next person · <b>p</b> pauses or resumes the selected one</p>
+      </section>
+
+      <section id="view-share" class="view hidden">
+        <div class="tbox">
+          <span class="tbox-label">Share mine</span>
+          <p class="share-text">Pick files on your Mac and torlink makes a magnet link for them.<br>
+          <span class="dim">Anyone with the link downloads directly from you while torlink is open.</span></p>
+          <button id="seedBtn" class="textbtn big">[s] choose files to share</button>
+          <div id="seedOutput"></div>
+        </div>
+        <p class="pane-hint dim">only share content you have the right to share</p>
+      </section>
+    </main>
+  </div>
+
+  <footer id="keybar"></footer>
+
+  <div id="helpOverlay" class="overlay hidden">
+    <div class="tbox help-box">
+      <span class="tbox-label">Keys</span>
+      <pre class="keys">
+  ↑ ↓        move
+  ↵          search / open
+  d          download selected (or marked)
+  space      mark / unmark a result
+  p          pause / resume download
+  c          cancel + delete selected download
+  e          show in Finder / open folder
+  y          copy magnet link
+  s          share my files
+  /          jump to search
+  tab        switch sidebar / list
+  esc        back
+  ?          this help
+      </pre>
+      <p class="dim">everything also works with the mouse. press esc to close.</p>
+    </div>
+  </div>
+
+  <div id="dropOverlay" class="drop-overlay hidden"><div>╭─ drop .torrent files to add them ─╮</div></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
