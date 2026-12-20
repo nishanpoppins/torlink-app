@@ -14,7 +14,7 @@
 
 The original [torlink](https://github.com/baairon/torlink) is a sleek torrent finder that lives in your terminal — great for developers, but most people don't live in a terminal. **torlink** is the same idea as a normal desktop app: a lightweight BitTorrent client and magnet link downloader with a terminal-feel interface, real buttons, and mouse support. The whole app is only **~7 MB** — no bundled browser.
 
-> Unofficial GUI using the original brand identity of [baairon/torlink](https://github.com/baairon/torlink) (MIT) — near-black purple, lavender gradient, monospace type, the block TORLINK wordmark and its green sprout, rounded boxes, `❯` pointer and block progress bars. Fresh implementation built with [Tauri](https://tauri.app/) (Rust + your OS's built-in webview) and the [librqbit](https://github.com/ikatson/rqbit) torrent engine.
+> Unofficial GUI using the original brand identity of [baairon/torlink](https://github.com/baairon/torlink) (MIT) — near-black purple, lavender gradient, monospace type, the block TORLINK wordmark and its green lightning bolt, rounded boxes, `❯` pointer and block progress bars. Fresh implementation built with [Tauri](https://tauri.app/) (Rust + your OS's built-in webview) and the [librqbit](https://github.com/ikatson/rqbit) torrent engine.
 
 ## ⬇️ Download
 

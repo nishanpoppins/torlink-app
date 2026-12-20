@@ -1,23 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-label="torlink">
-  <defs>
-    <linearGradient id="word" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#faf5ff"/>
-      <stop offset="0.35" stop-color="#d8b4fe"/>
-      <stop offset="0.7" stop-color="#a78bfa"/>
-      <stop offset="1" stop-color="#7d5dd7"/>
-    </linearGradient>
-  </defs>
-  <rect x="2" y="2" width="636" height="236" rx="28" fill="#0a0810" stroke="#2d2b31" stroke-width="2"/>
-  <!-- green sprout above the "i" -->
-  <g transform="translate(381,74)">
-    <path d="M0 26 C0 14 0 6 0 -4" fill="none" stroke="#5ae87a" stroke-width="6" stroke-linecap="round"/>
-    <path d="M0 2 C-22 -2 -34 -14 -36 -32 C-18 -30 -4 -20 0 2 Z" fill="#5ae87a"/>
-    <path d="M0 -2 C20 -8 30 -20 31 -38 C14 -34 2 -22 0 -2 Z" fill="#5ae87a"/>
-  </g>
-  <text x="320" y="168" text-anchor="middle"
-        font-family="ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace"
-        font-size="96" font-weight="700" letter-spacing="1" fill="url(#word)">torlink</text>
-  <text x="320" y="208" text-anchor="middle"
-        font-family="ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace"
-        font-size="19" fill="#8a819e">a friendly torrent app — no terminal</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 150" role="img" aria-label="torlink">
+<!-- Original torlink logo (baairon/torlink, MIT): pixel TORLINK, lavender gradient, green lightning bolt above between O and R. Colors sampled from torlink.bairon.dev splash. -->
+<rect width="540" height="150" rx="18" fill="#0a0810"/>
+<g shape-rendering="crispEdges"><polygon points="125,7 133,7 127,16 134,16 123,30 126,19 118,19" fill="#5ae87a"/><rect x="20.0" y="42.0" width="18.5" height="22.0" fill="#faf5ff"/><rect x="38.5" y="42.0" width="18.5" height="22.0" fill="#f5ecff"/><rect x="57.0" y="42.0" width="18.5" height="22.0" fill="#f0e2ff"/><rect x="94.0" y="42.0" width="18.5" height="22.0" fill="#e6cffe"/><rect x="112.5" y="42.0" width="18.5" height="22.0" fill="#e1c5fe"/><rect x="131.0" y="42.0" width="18.5" height="22.0" fill="#dcbcfe"/><rect x="168.0" y="42.0" width="18.5" height="22.0" fill="#d3b0fe"/><rect x="186.5" y="42.0" width="18.5" height="22.0" fill="#d0adfd"/><rect x="205.0" y="42.0" width="18.5" height="22.0" fill="#ccaafd"/><rect x="242.0" y="42.0" width="18.5" height="22.0" fill="#c4a4fc"/><rect x="334.5" y="42.0" width="18.5" height="22.0" fill="#b597fb"/><rect x="371.5" y="42.0" width="18.5" height="22.0" fill="#ae91fb"/><rect x="427.0" y="42.0" width="18.5" height="22.0" fill="#a487f7"/><rect x="464.0" y="42.0" width="18.5" height="22.0" fill="#9e81f3"/><rect x="501.0" y="42.0" width="18.5" height="22.0" fill="#997bee"/><rect x="38.5" y="64.0" width="18.5" height="22.0" fill="#f5ecff"/><rect x="94.0" y="64.0" width="18.5" height="22.0" fill="#e6cffe"/><rect x="131.0" y="64.0" width="18.5" height="22.0" fill="#dcbcfe"/><rect x="168.0" y="64.0" width="18.5" height="22.0" fill="#d3b0fe"/><rect x="205.0" y="64.0" width="18.5" height="22.0" fill="#ccaafd"/><rect x="242.0" y="64.0" width="18.5" height="22.0" fill="#c4a4fc"/><rect x="334.5" y="64.0" width="18.5" height="22.0" fill="#b597fb"/><rect x="371.5" y="64.0" width="18.5" height="22.0" fill="#ae91fb"/><rect x="390.0" y="64.0" width="18.5" height="22.0" fill="#aa8efa"/><rect x="427.0" y="64.0" width="18.5" height="22.0" fill="#a487f7"/><rect x="464.0" y="64.0" width="18.5" height="22.0" fill="#9e81f3"/><rect x="482.5" y="64.0" width="18.5" height="22.0" fill="#9b7ef0"/><rect x="38.5" y="86.0" width="18.5" height="22.0" fill="#9375e9"/><rect x="94.0" y="86.0" width="18.5" height="22.0" fill="#8b6ce2"/><rect x="131.0" y="86.0" width="18.5" height="22.0" fill="#8566de"/><rect x="168.0" y="86.0" width="18.5" height="22.0" fill="#8060d9"/><rect x="186.5" y="86.0" width="18.5" height="22.0" fill="#7d5dd7"/><rect x="242.0" y="86.0" width="18.5" height="22.0" fill="#7456c9"/><rect x="334.5" y="86.0" width="18.5" height="22.0" fill="#684eb6"/><rect x="371.5" y="86.0" width="18.5" height="22.0" fill="#6249ac"/><rect x="408.5" y="86.0" width="18.5" height="22.0" fill="#5b45a2"/><rect x="427.0" y="86.0" width="18.5" height="22.0" fill="#58439d"/><rect x="464.0" y="86.0" width="18.5" height="22.0" fill="#523e94"/><rect x="501.0" y="86.0" width="18.5" height="22.0" fill="#4c3a8a"/><rect x="38.5" y="108.0" width="18.5" height="22.0" fill="#9375e9"/><rect x="94.0" y="108.0" width="18.5" height="22.0" fill="#8b6ce2"/><rect x="112.5" y="108.0" width="18.5" height="22.0" fill="#8869e0"/><rect x="131.0" y="108.0" width="18.5" height="22.0" fill="#8566de"/><rect x="168.0" y="108.0" width="18.5" height="22.0" fill="#8060d9"/><rect x="205.0" y="108.0" width="18.5" height="22.0" fill="#7a5bd3"/><rect x="242.0" y="108.0" width="18.5" height="22.0" fill="#7456c9"/><rect x="260.5" y="108.0" width="18.5" height="22.0" fill="#7154c4"/><rect x="279.0" y="108.0" width="18.5" height="22.0" fill="#7154c4"/><rect x="297.5" y="108.0" width="18.5" height="22.0" fill="#6e52c0"/><rect x="334.5" y="108.0" width="18.5" height="22.0" fill="#684eb6"/><rect x="371.5" y="108.0" width="18.5" height="22.0" fill="#6249ac"/><rect x="427.0" y="108.0" width="18.5" height="22.0" fill="#58439d"/><rect x="464.0" y="108.0" width="18.5" height="22.0" fill="#523e94"/><rect x="501.0" y="108.0" width="18.5" height="22.0" fill="#4c3a8a"/></g>
 </svg>

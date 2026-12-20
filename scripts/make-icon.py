@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Generate build/icon.png (1024x1024) in the original torlink brand identity:
-near-black purple (#0a0810) rounded square, pixel alien in the lavender
-gradient (#faf5ff -> #a78bfa -> #7d5dd7), sprout-green (#5ae87a) eyes.
+"""Generate build/icon.png (1024x1024): the original torlink icon
+(baairon/torlink, MIT) — pixel terminal glyph (box + > + _) in the lavender
+gradient on a #050409 rounded tile.
 Run automatically in CI before packaging; locally: npm run icon (needs Pillow).
 """
 import os
@@ -10,50 +10,32 @@ from PIL import Image, ImageDraw
 S = 1024
 img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
 d = ImageDraw.Draw(img)
+d.rounded_rectangle([40, 40, S - 40, S - 40], radius=210, fill=(5, 4, 9, 255))
+d.rounded_rectangle([40, 40, S - 40, S - 40], radius=210,
+                    outline=(255, 255, 255, 20), width=4)
 
-# Rounded-square background + hairline border, like the original splash.
-d.rounded_rectangle([40, 40, S - 40, S - 40], radius=210, fill=(10, 8, 16, 255))
-d.rounded_rectangle([40, 40, S - 40, S - 40], radius=210, outline=(45, 43, 49, 255), width=4)
-
-# Pixel alien, 11 x 8 grid.
-ALIEN = [
-    "..X.....X..",
-    "...X...X...",
-    "..XXXXXXX..",
-    ".XX.XXX.XX.",
-    "XXXXXXXXXXX",
-    "X.XXXXXXX.X",
-    "X.X.....X.X",
-    "...XX.XX...",
+# Glyph rects in original 24x22 units (from torlink's favicon path).
+RECTS = [
+    (4, 18, 20, 20), (2, 4, 4, 18), (20, 4, 22, 18), (4, 2, 20, 4),  # box
+    (6, 10, 8, 12), (8, 12, 10, 14), (6, 14, 8, 16),                # >
+    (12, 14, 16, 16),                                               # _
 ]
-# Lavender gradient ramp, top (near-white) to bottom (deep purple).
-RAMP = [(250, 245, 255), (230, 207, 254), (216, 180, 254), (196, 164, 252),
-        (167, 139, 250), (147, 117, 233), (133, 96, 222), (125, 93, 215)]
-SPROUT = (90, 232, 122, 255)
+SCALE = 36
+X0 = (S - 20 * SCALE) // 2 - 2 * SCALE
+Y0 = (S - 18 * SCALE) // 2 - 2 * SCALE
+TOP, BOTTOM = (250, 245, 255), (125, 93, 215)
 
-cell = 62
-grid_w = cell * len(ALIEN[0])
-grid_h = cell * len(ALIEN)
-x0 = (S - grid_w) // 2
-y0 = (S - grid_h) // 2 + 30
 
-for row, line in enumerate(ALIEN):
-    color = RAMP[row] + (255,)
-    for col, ch in enumerate(line):
-        if ch == "X":
-            x, y = x0 + col * cell, y0 + row * cell
-            d.rectangle([x, y, x + cell - 4, y + cell - 4], fill=color)
+def grad(y):
+    t = max(0.0, min(1.0, (y - Y0) / (22 * SCALE)))
+    return tuple(round(TOP[i] + (BOTTOM[i] - TOP[i]) * t) for i in range(3)) + (255,)
 
-# Sprout-green eyes (the two gaps in row 3).
-for col in (3, 7):
-    x, y = x0 + col * cell, y0 + 3 * cell
-    d.rectangle([x + 10, y + 10, x + cell - 14, y + cell - 14], fill=SPROUT)
 
-# Little green sprout above the alien, like the one over the logo's "i".
-sx, sy = S // 2, y0 - 78
-d.line([(sx, sy + 46), (sx, sy + 8)], fill=SPROUT, width=13)
-d.ellipse([sx - 52, sy - 26, sx - 2, sy + 16], fill=SPROUT)
-d.ellipse([sx + 2, sy - 26, sx + 52, sy + 16], fill=SPROUT)
+for x1, y1, x2, y2 in RECTS:
+    # Horizontal bands so the gradient flows through tall rects.
+    for y in range(Y0 + y1 * SCALE, Y0 + y2 * SCALE, 8):
+        d.rectangle([X0 + x1 * SCALE, y, X0 + x2 * SCALE - 1,
+                     min(y + 8, Y0 + y2 * SCALE) - 1], fill=grad(y))
 
 os.makedirs("build", exist_ok=True)
 img.save("build/icon.png")

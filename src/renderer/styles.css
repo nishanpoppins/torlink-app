@@ -1,7 +1,7 @@
 /* torlink terminal identity, from baairon/torlink (MIT):
    bg #0a0810, border #2d2b31, rule #6b6577, text #e9e4f5, alt #b9a7e6,
    accent #a78bfa, bright #d8b4fe, good #86d6a2, warn #f0c560, bad #ee7d92,
-   sprout #5ae87a. Monospace, rounded boxes, ❯ pointer, block bars. */
+   bolt #5ae87a. Monospace, rounded boxes, ❯ pointer, block bars. */
 :root {
   --bg: #0a0810;
   --surface: #14101f;
@@ -13,7 +13,7 @@
   --accent: #a78bfa;
   --bright: #d8b4fe;
   --good: #86d6a2;
-  --sprout: #5ae87a;
+  --bolt: #5ae87a;
   --warn: #f0c560;
   --bad: #ee7d92;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
@@ -37,20 +37,10 @@ button { font-family: var(--mono); }
   padding: 10px 0 6px; user-select: none;
 }
 
-/* wordmark */
-.wordmark {
-  margin: 0; font-family: var(--mono); font-weight: 700; white-space: pre;
-  font-size: 12.5px; line-height: 1.2;
-  background: linear-gradient(90deg, #faf5ff, var(--bright) 35%, var(--accent) 70%, #7d5dd7);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.wordmark.big { font-size: clamp(17px, 3.4vw, 27px); text-align: left; }
-.wordmark .sprout { color: var(--sprout); -webkit-text-fill-color: var(--sprout); }
-.wordmark .sprout svg {
-  width: 1.2em; height: 1.07em; vertical-align: -0.18em;
-  /* keep the sprout solid green inside the gradient-clipped wordmark */
-  background: none;
-}
+/* wordmark: original pixel TORLINK + green bolt (inline SVG) */
+.wordmark { margin: 0; }
+.wordmark .logo-svg { display: block; width: 168px; height: auto; }
+.wordmark.big .logo-svg { width: min(460px, 80vw); margin: 0 auto; }
 
 /* splash */
 #splash { flex: 1; display: flex; align-items: center; justify-content: center; }

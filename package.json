@@ -34,7 +34,7 @@
     "icon": "python3 scripts/make-icon.py",
     "start": "tauri dev"
   },
-  "version": "0.2.0",
+  "version": "0.2.1",
   "bugs": {
     "url": "https://github.com/nishanpoppins/torlink-app/issues"
   }

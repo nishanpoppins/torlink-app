@@ -1,31 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="torlink icon">
-  <defs>
-    <linearGradient id="alien" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#faf5ff"/>
-      <stop offset="0.45" stop-color="#d8b4fe"/>
-      <stop offset="0.75" stop-color="#a78bfa"/>
-      <stop offset="1" stop-color="#7d5dd7"/>
-    </linearGradient>
-  </defs>
-  <rect x="40" y="40" width="944" height="944" rx="210" fill="#0a0810" stroke="#2d2b31" stroke-width="4"/>
-  <!-- sprout -->
-  <g transform="translate(512,238)">
-    <path d="M0 52 C0 34 0 20 0 4" fill="none" stroke="#5ae87a" stroke-width="15" stroke-linecap="round"/>
-    <path d="M0 8 C-48 0 -72 -26 -76 -64 C-38 -60 -8 -40 0 8 Z" fill="#5ae87a"/>
-    <path d="M0 0 C44 -12 66 -38 68 -78 C32 -68 6 -42 0 0 Z" fill="#5ae87a"/>
-  </g>
-  <!-- pixel alien (11x8 grid, 62px cells, origin 171,318) -->
-  <g fill="url(#alien)">
-    <rect x="295" y="318" width="58" height="58"/><rect x="671" y="318" width="58" height="58"/>
-    <rect x="357" y="380" width="58" height="58"/><rect x="609" y="380" width="58" height="58"/>
-    <rect x="295" y="442" width="434" height="58"/>
-    <rect x="233" y="504" width="58" height="58"/><rect x="357" y="504" width="310" height="58"/><rect x="733" y="504" width="58" height="58"/>
-    <rect x="171" y="566" width="682" height="58"/>
-    <rect x="171" y="628" width="58" height="58"/><rect x="295" y="628" width="434" height="58"/><rect x="795" y="628" width="58" height="58"/>
-    <rect x="171" y="690" width="58" height="58"/><rect x="295" y="690" width="58" height="58"/><rect x="671" y="690" width="58" height="58"/><rect x="795" y="690" width="58" height="58"/>
-    <rect x="357" y="752" width="124" height="58"/><rect x="543" y="752" width="124" height="58"/>
-  </g>
-  <!-- sprout-green eyes -->
-  <rect x="367" y="514" width="38" height="38" fill="#5ae87a"/>
-  <rect x="619" y="514" width="38" height="38" fill="#5ae87a"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="torlink">
+<!-- Original torlink icon (baairon/torlink, MIT): white pixel terminal glyph on #050409 rounded tile. -->
+<rect x="0.75" y="0.75" width="46.5" height="46.5" rx="10.5" fill="#050409" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+<g transform="translate(6 7.5) scale(1.5)">
+<path fill="#ffffff" shape-rendering="crispEdges" d="M20 20H4v-2h16v2ZM4 18H2V4h2v14Zm18 0h-2V4h2v14ZM8 16H6v-2h2v2Zm8 0h-4v-2h4v2Zm-6-2H8v-2h2v2Zm-2-2H6v-2h2v2ZM20 4H4V2h16v2Z"/>
+</g>
 </svg>
