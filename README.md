@@ -4,7 +4,7 @@
 
 # torlink — a friendly torrent client & magnet link downloader for Mac, Windows and Android
 
-**No terminal. No PowerShell. No setup. Just open it, search, click, download.**
+**No terminal. No PowerShell. Just open it, search, click, download.**
 
 [![Latest release](https://img.shields.io/github/v/release/nishanpoppins/torlink-app?label=release)](https://github.com/nishanpoppins/torlink-app/releases)
 [![Downloads](https://img.shields.io/github/downloads/nishanpoppins/torlink-app/total)](https://github.com/nishanpoppins/torlink-app/releases)
