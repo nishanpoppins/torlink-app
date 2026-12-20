@@ -4,7 +4,7 @@
 
 # torlink — a friendly torrent client & magnet link downloader for Mac, Windows and Android
 
-**No terminal. No PowerShell. Just open it, search, click, download.**
+**No terminal. No PowerShell. No setup. Just open it, search, click, download.**
 
 [![Latest release](https://img.shields.io/github/v/release/nishanpoppins/torlink-app?label=release)](https://github.com/nishanpoppins/torlink-app/releases)
 [![Downloads](https://img.shields.io/github/downloads/nishanpoppins/torlink-app/total)](https://github.com/nishanpoppins/torlink-app/releases)
@@ -33,11 +33,7 @@ Grab the latest build from [**Releases**](https://github.com/nishanpoppins/torli
 2. Open the `.dmg` and drag **torlink** into **Applications**
 3. First launch only: **right-click torlink → Open → Open**
 
-   > The app isn't signed with an Apple Developer certificate yet (that costs $99/year), so macOS asks once. Right-click → Open tells your Mac you trust it; after that it opens normally. If macOS instead says *“torlink is damaged and can't be opened”*, run this once in Terminal, then open the app:
-   >
-   > ```bash
-   > xattr -cr /Applications/torlink.app
-   > ```
+   > The app isn't signed with an Apple Developer certificate yet (that costs $99/year), so macOS asks once. Right-click → Open tells your Mac you trust it; after that it opens normally.
 
 ### Windows install (when the build lands)
 
@@ -83,7 +79,7 @@ Only download and share content you have the right to.
 Yes — free and open source under the [MIT license](LICENSE). No ads, no accounts, no tracking.
 
 **Is it safe? Why does my OS warn me?**
-The source code is right here and builds are made in public by GitHub Actions. The warnings are because the app isn't code-signed yet: macOS Gatekeeper asks on first launch (right-click → Open, or the `xattr -cr` command above if it claims the app is “damaged”), and Windows SmartScreen shows “More info → Run anyway”. Signing certificates cost money every year; that's on the roadmap.
+The source code is right here and builds are made in public by GitHub Actions. The warnings are because the app isn't code-signed yet: macOS Gatekeeper asks on first launch (right-click → Open), and Windows SmartScreen shows “More info → Run anyway”. Signing certificates cost money every year; that's on the roadmap.
 
 **Where do downloads save?**
 On desktop, to `~/Downloads/torlink` (your Downloads folder, in a `torlink` subfolder). On Android, inside the app's own storage.
