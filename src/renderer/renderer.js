@@ -163,8 +163,8 @@ async function submitQuery(raw) {
   $('#searchInput').value = q;
   search(q);
 }
-$('#splashForm').addEventListener('submit', e => { e.preventDefault(); submitQuery($('#splashInput').value); });
-$('#searchForm').addEventListener('submit', e => { e.preventDefault(); submitQuery($('#searchInput').value); });
+$('#splashForm').addEventListener('submit', e => { e.preventDefault(); $('#splashInput').blur(); submitQuery($('#splashInput').value); });
+$('#searchForm').addEventListener('submit', e => { e.preventDefault(); $('#searchInput').blur(); submitQuery($('#searchInput').value); });
 $('#browseBtn').addEventListener('click', () => { showView('browse'); if (!results.length) search(''); });
 
 // ---------- sidebar ----------
