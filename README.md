@@ -29,11 +29,15 @@ Grab the latest build from [**Releases**](https://github.com/nishanpoppins/torli
 
 ### macOS install
 
-1. Download the `.dmg` for your Mac (Apple Silicon or Intel) from [Releases](https://github.com/nishanpoppins/torlink-app/releases)
-2. Open the `.dmg` and drag **torlink** into **Applications**
-3. First launch only: **right-click torlink → Open → Open**
+**Easiest (one line in Terminal):**
 
-   > The app isn't signed with an Apple Developer certificate yet (that costs $99/year), so macOS asks once. Right-click → Open tells your Mac you trust it; after that it opens normally.
+```bash
+curl -fsSL https://raw.githubusercontent.com/nishanpoppins/torlink-app/main/install.sh | bash
+```
+
+That downloads the latest release for your Mac (Apple Silicon or Intel), installs it to Applications and opens it — no warnings.
+
+**Or manually:** download the `.dmg` from [Releases](https://github.com/nishanpoppins/torlink-app/releases), drag **torlink** into **Applications**, then first launch **right-click torlink → Open → Open**. The app isn't notarized by Apple yet (that needs a $99/year developer account), so macOS may warn or claim it's "damaged" on a manual download — the one-line installer above avoids that.
 
 ### Windows install
 
