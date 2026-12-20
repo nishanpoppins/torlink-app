@@ -11,7 +11,7 @@ case "$ARCH" in
 esac
 
 echo "Finding latest torlink release..."
-URL="$(curl -fsSL https://api.github.com/repos/nishanpoppins/torlink-app/releases/latest \
+URL="$(curl -fsSL https://api.github.com/repos/nishanpoppins/torlink-app/releases?per_page=10 \
   | grep -o "https://[^\"]*torlink-[0-9.]*-${ASSET_ARCH}-mac.zip" | head -1)"
 if [ -z "$URL" ]; then echo "Could not find a Mac download for $ARCH"; exit 1; fi
 
