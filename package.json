@@ -32,9 +32,10 @@
   "scripts": {
     "dist:mac": "bash scripts/build-mac.sh",
     "icon": "python3 scripts/make-icon.py",
-    "start": "tauri dev"
+    "start": "tauri dev",
+    "tauri": "tauri"
   },
-  "version": "0.2.2",
+  "version": "0.2.3",
   "bugs": {
     "url": "https://github.com/nishanpoppins/torlink-app/issues"
   }
