@@ -123,6 +123,21 @@ build_android() (
     npx tauri android init --ci || return 1
     [ -f build/icon.png ] && npx tauri icon build/icon.png
   fi
+  # Manifest fixes: http trackers need cleartext; keep CPU awake for
+  # downloads; large heap for big torrents.
+  MANIFEST="src-tauri/gen/android/app/src/main/AndroidManifest.xml"
+  if [ -f "$MANIFEST" ]; then
+    python3 - "$MANIFEST" <<'PYEOF'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1]); t = p.read_text()
+if 'usesCleartextTraffic' not in t:
+    t = t.replace('<application', '<application android:usesCleartextTraffic="true" android:largeHeap="true"', 1)
+for perm in ['android.permission.WAKE_LOCK', 'android.permission.FOREGROUND_SERVICE', 'android.permission.POST_NOTIFICATIONS']:
+    if perm not in t:
+        t = t.replace('</manifest>', f'    <uses-permission android:name="{perm}" />\n</manifest>')
+p.write_text(t); print("manifest patched")
+PYEOF
+  fi
   # Release APK (small, stripped), signed with a CI-generated key so it
   # installs when sideloaded. Note: key differs per build, so updating
   # means uninstalling the old version first.
