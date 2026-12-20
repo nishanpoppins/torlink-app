@@ -43,7 +43,7 @@ button { font-family: var(--mono); }
 .wordmark.big .logo-svg { width: min(460px, 80vw); margin: 0 auto; }
 
 /* splash */
-#splash { flex: 1; display: flex; align-items: center; justify-content: center; }
+#splash { flex: 1; display: flex; align-items: center; justify-content: center; overflow-y: auto; padding-top: env(safe-area-inset-top, 24px); }
 .splash-inner { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px; width: min(680px, 92vw); }
 .splash-inner .wordmark { align-self: center; }
 .tagline { margin: 6px 0 0; color: var(--text); text-align: center; }
