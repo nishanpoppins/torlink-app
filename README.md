@@ -24,8 +24,8 @@ Grab the latest build from [**Releases**](https://github.com/nishanpoppins/torli
 | --- | --- | --- |
 | macOS — Apple Silicon (M1/M2/M3/M4) | `torlink_*_aarch64.dmg` | ✅ Available |
 | macOS — Intel | `torlink_*_x64.dmg` | ✅ Available |
-| Windows 10/11 (x64, portable `.exe` in a zip) | `torlink-*-windows-x64.zip` | 🚧 Windows build in progress (v0.2.x) |
-| Android (arm64 APK, sideload) | `torlink-*-android-arm64.zip` (contains the `.apk`) | 🚧 Android build in progress (v0.2.x) |
+| Windows 10/11 (x64, portable `.exe` in a zip) | `torlink-*-windows-x64.zip` | ✅ Available in Releases |
+| Android (arm64 APK, sideload) | `torlink-*-android-arm64.zip` (contains the `.apk`) | 🚧 Coming soon |
 
 ### macOS install
 
@@ -35,11 +35,11 @@ Grab the latest build from [**Releases**](https://github.com/nishanpoppins/torli
 
    > The app isn't signed with an Apple Developer certificate yet (that costs $99/year), so macOS asks once. Right-click → Open tells your Mac you trust it; after that it opens normally.
 
-### Windows install (when the build lands)
+### Windows install
 
 Unzip `torlink-*-windows-x64.zip` anywhere and double-click `torlink.exe` — it's portable, no installer. Windows SmartScreen may warn because the build is unsigned: click **More info → Run anyway**. It uses the Microsoft Edge WebView2 Runtime, which is preinstalled on Windows 11 and most Windows 10 PCs.
 
-### Android install (when the build lands)
+### Android install (coming soon)
 
 Unzip `torlink-*-android-arm64.zip`, copy the `.apk` to your phone and open it. Allow **install unknown apps** for your browser/file manager when Android asks, then install. The APK is for arm64 phones (almost all modern Android devices).
 
