@@ -123,10 +123,22 @@ build_android() (
     npx tauri android init --ci || return 1
     [ -f build/icon.png ] && npx tauri icon build/icon.png
   fi
-  # --debug = debug-signed APK that actually installs when sideloaded;
-  # an unsigned release APK cannot be installed at all.
-  npx tauri android build --apk --debug --target aarch64 || return 1
-  APK="$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' 2>/dev/null | head -1)"
+  # Release APK (small, stripped), signed with a CI-generated key so it
+  # installs when sideloaded. Note: key differs per build, so updating
+  # means uninstalling the old version first.
+  npx tauri android build --apk --target aarch64 || return 1
+  APK="$(find src-tauri/gen/android/app/build/outputs/apk -name '*release*.apk' 2>/dev/null | head -1)"
+  [ -n "$APK" ] || APK="$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' 2>/dev/null | head -1)"
+  if [ -n "$APK" ]; then
+    BT="$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)"
+    if [ -n "$BT" ] && [ -x "$BT/apksigner" ]; then
+      KS="$(mktemp -d)/torlink.keystore"
+      keytool -genkeypair -keystore "$KS" -alias torlink -keyalg RSA -keysize 2048 -validity 10000 -storepass torlink -keypass torlink -dname "CN=torlink" >/dev/null 2>&1
+      ALIGNED="${APK%.apk}-aligned.apk"
+      "$BT/zipalign" -f 4 "$APK" "$ALIGNED" && mv "$ALIGNED" "$APK"
+      "$BT/apksigner" sign --ks "$KS" --ks-pass pass:torlink --key-pass pass:torlink "$APK" || echo "apksigner failed"
+    fi
+  fi
   [ -n "$APK" ] && [ -f "$APK" ] || { echo "APK not found under gen/android outputs"; return 1; }
   cp "$APK" "dist/torlink-${VERSION}-android-arm64.apk" || return 1
   # Workflow only uploads *.dmg/*.zip — also ship the APK inside a zip.
