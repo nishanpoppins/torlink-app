@@ -52,6 +52,12 @@ impl AppState {
                         persistence: None,
                         ..Default::default()
                     }),
+                    // Android: LSD multicast + IPv6 interface probing can
+                    // crash the native engine when a magnet is added.
+                    #[cfg(target_os = "android")]
+                    disable_local_service_discovery: true,
+                    #[cfg(target_os = "android")]
+                    ipv4_only: true,
                     ..Default::default()
                 };
                 Session::new_with_opts(self.download_dir.clone(), opts)
@@ -478,6 +484,25 @@ pub fn run() {
         .setup(|app| {
             // Desktop: ~/Downloads/torlink. Android has no shared Downloads
             // dir via this API, so fall back to the app sandbox (app_data).
+            // Android: shared Download dir is not writable without
+            // permission and crashes file init — always use app sandbox.
+            #[cfg(target_os = "android")]
+            let download_dir = {
+                // App-specific external storage: writable with NO permission
+                // and visible in file managers (Android/data/<id>/files).
+                let ext = PathBuf::from(
+                    "/storage/emulated/0/Android/data/com.nishanpoppins.torlinkmac/files/torlink",
+                );
+                if std::fs::create_dir_all(&ext).is_ok() {
+                    ext
+                } else {
+                    app.path()
+                        .app_data_dir()
+                        .unwrap_or_else(|_| PathBuf::from("torlink-downloads"))
+                        .join("torlink")
+                }
+            };
+            #[cfg(not(target_os = "android"))]
             let download_dir = app
                 .path()
                 .download_dir()
