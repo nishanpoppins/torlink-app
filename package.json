@@ -35,7 +35,7 @@
     "start": "tauri dev",
     "tauri": "tauri"
   },
-  "version": "0.3.8",
+  "version": "0.3.9",
   "bugs": {
     "url": "https://github.com/nishanpoppins/torlink-app/issues"
   }

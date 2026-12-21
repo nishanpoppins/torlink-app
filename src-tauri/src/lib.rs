@@ -8,6 +8,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use librqbit::api::TorrentIdOrHash;
+#[cfg(target_os = "android")]
+use librqbit::DhtSessionConfig;
 use librqbit::{
     AddTorrent, AddTorrentOptions, CreateTorrentOptions, ManagedTorrent, Session,
     SessionOptions,
@@ -49,7 +51,7 @@ impl AppState {
                     // ("cannot determine project directory for com.rqbit.dht"),
                     // so run DHT without persistence there.
                     #[cfg(target_os = "android")]
-                    dht: None,
+                    dht: Some(DhtSessionConfig { persistence: None, ..Default::default() }),
                     // Android: LSD multicast + IPv6 interface probing can
                     // crash the native engine when a magnet is added.
                     #[cfg(target_os = "android")]
@@ -238,7 +240,13 @@ async fn add(state: &AppState, add: AddTorrent<'_>) -> Result<TorrentState, Stri
 fn normalize_magnet(input: &str) -> Option<String> {
     let s = input.trim();
     if s.to_lowercase().starts_with("magnet:?") {
-        return Some(s.to_string());
+        let mut m = s.to_string();
+        for tr in TRACKERS {
+            if !m.contains(&urlencoding(tr)) {
+                m.push_str(&format!("&tr={}", urlencoding(tr)));
+            }
+        }
+        return Some(m);
     }
     let is_hex = s.len() == 40 && s.chars().all(|c| c.is_ascii_hexdigit());
     let is_base32 = s.len() == 32

@@ -69,3 +69,9 @@ body.android .net-speed b { color: var(--bolt); }
 
 body.android .go-btn { flex: none; border: 0; border-radius: 999px; background: var(--bolt); color: #17102a; font-weight: 800; font-family: inherit; padding: 10px 18px; font-size: 15px; }
 body.android .toast { bottom: 110px; z-index: 90; }
+
+/* search bar must not collide with bottom menu / content */
+body.android #pane { padding-bottom: 120px; }
+body.android #searchForm { position: sticky; top: 0; z-index: 20; background: var(--surface); box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+body.android #splash { padding-bottom: 96px; }
+body.android .topbar { position: sticky; top: 0; z-index: 21; background: var(--bg); padding-top: 10px; }
