@@ -475,7 +475,6 @@ async fn get_state(state: State<'_, AppState>) -> Result<AppSnapshot, String> {
     snapshot(&state).await
 }
 
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
 
 // ---- video streaming while downloading (all platforms) ----
 // Local HTTP range server backed by librqbit FileStream, which
