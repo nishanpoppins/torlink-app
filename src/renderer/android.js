@@ -4,6 +4,20 @@
   if (!/Android/i.test(navigator.userAgent)) return;
   document.body.classList.add('android');
 
+  // ---- top bar: small logo left, network speed right ----
+  const topbar = document.createElement('div');
+  topbar.className = 'topbar';
+  topbar.innerHTML = `<span class="top-logo"></span><span class="net-speed">↓ <b id="netDown">0 B/s</b><br>↑ <b id="netUp">0 B/s</b></span>`;
+  const logo = document.querySelector('#splash .wordmark');
+  if (logo) topbar.querySelector('.top-logo').appendChild(logo.cloneNode(true));
+  document.querySelector('#pane').prepend(topbar);
+  setInterval(() => {
+    const d = document.querySelector('#totalDown')?.textContent || '0 B/s';
+    const u = document.querySelector('#totalUp')?.textContent || '0 B/s';
+    const nd = document.querySelector('#netDown'), nu = document.querySelector('#netUp');
+    if (nd) nd.textContent = d; if (nu) nu.textContent = u;
+  }, 1000);
+
   // ---- category chips (more categorised browsing) ----
   const cats = [
     ['All', 'all'], ['Movies', 'movies'], ['Music', 'audio'], ['Books', 'texts'],

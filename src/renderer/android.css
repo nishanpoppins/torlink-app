@@ -1,5 +1,5 @@
 /* Android-only modern minimal UI. Desktop terminal UI unchanged. */
-body.android { font-family: system-ui, Roboto, sans-serif; font-size: 15px; }
+body.android { font-family: Inter, system-ui, Roboto, sans-serif; font-size: 15px; }
 body.android .titlebar, body.android #keybar, body.android .splash-hint,
 body.android .pane-hint, body.android .table-head, body.android .side-foot,
 body.android #sidebar .wordmark, body.android .tbox-label { display: none !important; }
@@ -53,3 +53,16 @@ body.android .tab.active { color: var(--bolt); background: transparent; }
 body.android .onboard-card .wordmark .logo-svg { width: min(320px, 78vw); margin: 0 auto 8px; }
 body.android .chip.active { background: var(--bolt); border-color: var(--bolt); }
 body.android .onboard-main, body.android #browseBtn { background: var(--bolt); }
+/* Style D: minimal bold icon + green dot (chosen by Nishan) */
+body.android .tab { position: relative; color: var(--text); font-weight: 600; }
+body.android .tab svg { width: 27px; height: 27px; stroke-width: 2.4; }
+body.android .tab.active { color: var(--bolt); }
+body.android .tab.active::after {
+  content: ""; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+  width: 6px; height: 6px; border-radius: 99px; background: var(--bolt);
+}
+
+body.android .topbar { display: flex; align-items: center; justify-content: space-between; padding: 4px 2px 2px; }
+body.android .top-logo .wordmark .logo-svg { width: 118px; }
+body.android .net-speed { color: var(--dim); font-size: 13px; text-align: right; line-height: 1.5; font-variant-numeric: tabular-nums; }
+body.android .net-speed b { color: var(--bolt); }
