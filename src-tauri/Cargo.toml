@@ -1,6 +1,6 @@
 [package]
 name = "torlink"
-version = "0.2.9"
+version = "0.3.0"
 description = "torlink — a friendly, lightweight torrent client and magnet link downloader for macOS, Windows and Android. No terminal, no PowerShell."
 authors = ["Nishan"]
 license = "MIT"
@@ -30,5 +30,5 @@ anyhow = "1"
 opt-level = "s"
 lto = true
 codegen-units = 1
-panic = "abort"
+panic = "unwind"
 strip = true

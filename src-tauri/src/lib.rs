@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use librqbit::api::TorrentIdOrHash;
 use librqbit::{
-    AddTorrent, AddTorrentOptions, CreateTorrentOptions, DhtSessionConfig, ManagedTorrent, Session,
+    AddTorrent, AddTorrentOptions, CreateTorrentOptions, ManagedTorrent, Session,
     SessionOptions,
     SessionPersistenceConfig,
 };
@@ -48,10 +48,7 @@ impl AppState {
                     // ("cannot determine project directory for com.rqbit.dht"),
                     // so run DHT without persistence there.
                     #[cfg(target_os = "android")]
-                    dht: Some(DhtSessionConfig {
-                        persistence: None,
-                        ..Default::default()
-                    }),
+                    dht: None,
                     // Android: LSD multicast + IPv6 interface probing can
                     // crash the native engine when a magnet is added.
                     #[cfg(target_os = "android")]
@@ -479,6 +476,19 @@ async fn get_state(state: State<'_, AppState>) -> Result<AppSnapshot, String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Log panics to a file instead of silently dying (Android debugging).
+    std::panic::set_hook(Box::new(|info| {
+        let msg = format!("{info}\n");
+        for dir in [
+            "/storage/emulated/0/Android/data/com.nishanpoppins.torlinkmac/files",
+            "/tmp",
+        ] {
+            let _ = std::fs::create_dir_all(dir);
+            if std::fs::write(format!("{dir}/torlink-crash.log"), &msg).is_ok() {
+                break;
+            }
+        }
+    }));
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
