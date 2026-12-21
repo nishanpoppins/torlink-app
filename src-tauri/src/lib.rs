@@ -554,6 +554,7 @@ async fn play_video(state: State<'_, AppState>, info_hash: String, file_id: usiz
     Ok(format!("http://127.0.0.1:{port}/stream/{info_hash}/{file_id}"))
 }
 
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // Log panics to a file instead of silently dying (Android debugging).
     std::panic::set_hook(Box::new(|info| {
