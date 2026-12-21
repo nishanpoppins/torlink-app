@@ -18,6 +18,19 @@
     if (nd) nd.textContent = d; if (nu) nu.textContent = u;
   }, 1000);
 
+  // ---- visible Go buttons (Android keyboard Enter is unreliable) ----
+  for (const formId of ['#splashForm', '#searchForm']) {
+    const form = document.querySelector(formId);
+    if (!form) continue;
+    const go = document.createElement('button');
+    go.type = 'button'; go.className = 'go-btn'; go.textContent = 'Go';
+    go.onclick = () => {
+      const input = form.querySelector('input');
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    };
+    form.appendChild(go);
+  }
+
   // ---- category chips (more categorised browsing) ----
   const cats = [
     ['All', 'all'], ['Movies', 'movies'], ['Music', 'audio'], ['Books', 'texts'],

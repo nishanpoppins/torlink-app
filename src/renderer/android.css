@@ -66,3 +66,6 @@ body.android .topbar { display: flex; align-items: center; justify-content: spac
 body.android .top-logo .wordmark .logo-svg { width: 118px; }
 body.android .net-speed { color: var(--dim); font-size: 13px; text-align: right; line-height: 1.5; font-variant-numeric: tabular-nums; }
 body.android .net-speed b { color: var(--bolt); }
+
+body.android .go-btn { flex: none; border: 0; border-radius: 999px; background: var(--bolt); color: #17102a; font-weight: 800; font-family: inherit; padding: 10px 18px; font-size: 15px; }
+body.android .toast { bottom: 110px; z-index: 90; }

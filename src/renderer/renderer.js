@@ -150,6 +150,7 @@ async function downloadResults(docs) {
 async function submitQuery(raw) {
   const q = raw.trim();
   if (q && isMagnetLike(q)) {
+    toast('adding torrent…');
     try {
       await api.addMagnet(q);
       $('#searchInput').value = '';
@@ -169,6 +170,11 @@ function hideKeyboard(input) {
   input.blur();
   document.body.focus();
   setTimeout(() => input.removeAttribute('readonly'), 300);
+}
+for (const id of ['#splashInput', '#searchInput']) {
+  $(id).addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); hideKeyboard($(id)); submitQuery($(id).value); }
+  });
 }
 $('#splashForm').addEventListener('submit', e => { e.preventDefault(); hideKeyboard($('#splashInput')); submitQuery($('#splashInput').value); });
 $('#searchForm').addEventListener('submit', e => { e.preventDefault(); hideKeyboard($('#searchInput')); submitQuery($('#searchInput').value); });
