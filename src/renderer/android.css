@@ -1,0 +1,48 @@
+/* Android-only modern minimal UI. Desktop terminal UI unchanged. */
+body.android { font-family: system-ui, Roboto, sans-serif; font-size: 15px; }
+body.android .titlebar, body.android #keybar, body.android .splash-hint,
+body.android .pane-hint, body.android .table-head, body.android .side-foot,
+body.android #sidebar .wordmark, body.android .tbox-label { display: none !important; }
+body.android .tbox { border: 0; background: var(--surface); border-radius: 20px; padding: 16px; }
+body.android .search-tbox { border-radius: 999px; padding: 14px 20px; background: var(--surface); }
+body.android .search-tbox input { font-family: inherit; font-size: 16px; }
+body.android .pointer { display: none; }
+body.android #app { flex-direction: column; border-top: 0; }
+body.android #pane { padding: 16px 16px 96px; gap: 14px; }
+body.android #sidebar {
+  order: 2; width: 100%; flex-direction: row; padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+  border-right: 0; border-top: 1px solid var(--border); background: var(--bg);
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+}
+body.android #sideNav { flex-direction: row; width: 100%; justify-content: space-around; }
+body.android .nav-item { flex-direction: column; gap: 2px; font-size: 11px; padding: 8px 6px; border-radius: 14px; }
+body.android .nav-item.active { background: var(--surface); color: var(--bright); }
+body.android .nav-rule { display: none; }
+body.android .row-grid { grid-template-columns: 1fr auto; padding: 14px 6px; }
+body.android .row-grid .num, body.android .row-grid .dls { display: none; }
+body.android .trow { border-bottom: 1px solid var(--border); border-radius: 0; }
+body.android .trow.selected { box-shadow: none; background: transparent; }
+body.android .cat-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; }
+body.android .cat-chips::-webkit-scrollbar { display: none; }
+body.android .chip {
+  flex: none; border: 1px solid var(--border); background: var(--surface); color: var(--alt);
+  border-radius: 999px; padding: 9px 16px; font-size: 14px; font-family: inherit;
+}
+body.android .chip.active { background: var(--accent); color: #17102a; font-weight: 700; border-color: var(--accent); }
+body.android .textbtn { font-family: inherit; }
+body.android #browseBtn { background: var(--accent); color: #17102a; border-radius: 999px; padding: 14px 28px; font-size: 16px; }
+.onboard {
+  position: fixed; inset: 0; z-index: 80; background: rgba(10,8,16,.94);
+  display: flex; align-items: flex-end; padding: 20px;
+}
+.onboard-card { width: 100%; background: var(--surface); border-radius: 28px; padding: 28px 24px; text-align: center; }
+.onboard-card h2 { margin: 14px 0 8px; font-size: 24px; }
+.onboard-card p { color: var(--alt); line-height: 1.6; margin: 0 0 22px; }
+.onboard-dots { display: flex; gap: 6px; justify-content: center; }
+.onboard-dots span { width: 7px; height: 7px; border-radius: 99px; background: var(--border); }
+.onboard-dots span.on { background: var(--bolt); width: 22px; }
+.onboard-main {
+  width: 100%; border: 0; border-radius: 999px; padding: 16px; font-size: 16px; font-weight: 700;
+  background: var(--accent); color: #17102a; font-family: inherit;
+}
+.onboard-skip { width: 100%; border: 0; background: transparent; color: var(--dim); padding: 14px; font-size: 15px; font-family: inherit; }
