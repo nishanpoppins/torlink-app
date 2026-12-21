@@ -30,6 +30,7 @@ pub struct AppState {
     session: OnceCell<Arc<Session>>,
     download_dir: PathBuf,
     session_dir: PathBuf,
+    stream_port: std::sync::Mutex<Option<u16>>,
 }
 
 impl AppState {
@@ -475,6 +476,84 @@ async fn get_state(state: State<'_, AppState>) -> Result<AppSnapshot, String> {
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
+
+// ---- video streaming while downloading (all platforms) ----
+// Local HTTP range server backed by librqbit FileStream, which
+// prioritises the pieces the player needs next.
+async fn ensure_stream_server(state: &AppState) -> Result<u16, String> {
+    if let Some(port) = *state.stream_port.lock().unwrap() { return Ok(port); }
+    let session = state.session().await?;
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.map_err(|e| e.to_string())?;
+    let port = listener.local_addr().map_err(|e| e.to_string())?.port();
+    *state.stream_port.lock().unwrap() = Some(port);
+    tokio::spawn(async move {
+        loop {
+            let Ok((mut sock, _)) = listener.accept().await else { break };
+            let session = session.clone();
+            tokio::spawn(async move {
+                use tokio::io::{AsyncReadExt, AsyncSeekExt, AsyncWriteExt};
+                let mut buf = vec![0u8; 8192];
+                let Ok(n) = sock.read(&mut buf).await else { return };
+                let req = String::from_utf8_lossy(&buf[..n]).into_owned();
+                // GET /stream/<infohash>/<file_id>
+                let path = req.split_whitespace().nth(1).unwrap_or("").to_string();
+                let parts: Vec<&str> = path.trim_start_matches('/').split('/').collect();
+                if parts.len() < 3 || parts[0] != "stream" { return; }
+                let Ok(handle) = find(&session, parts[1]) else { return };
+                let Ok(file_id) = parts[2].parse::<usize>() else { return };
+                let meta = handle.with_metadata(|m| {
+                    m.file_infos.get(file_id).map(|fi| (fi.len, fi.relative_filename.to_string_lossy().into_owned()))
+                }).ok().flatten();
+                let Some((len, name)) = meta else { return };
+                let mime = if name.to_lowercase().ends_with(".webm") { "video/webm" }
+                    else if name.to_lowercase().ends_with(".mov") { "video/quicktime" }
+                    else { "video/mp4" };
+                let range = req.lines().find_map(|l| {
+                    let l = l.to_lowercase();
+                    l.strip_prefix("range: bytes=").map(|r| r.trim().to_string())
+                });
+                let (start, end) = match &range {
+                    Some(r) => {
+                        let (a, b) = r.split_once('-').unwrap_or((r.as_str(), ""));
+                        (a.parse::<u64>().unwrap_or(0),
+                         b.parse::<u64>().map(|v| v + 1).unwrap_or(len).min(len))
+                    }
+                    None => (0, len),
+                };
+                let Ok(mut stream) = handle.clone().stream(file_id).await else { return };
+                if stream.seek(std::io::SeekFrom::Start(start)).await.is_err() { return; }
+                let status = if range.is_some() { "206 Partial Content" } else { "200 OK" };
+                let mut head = format!("HTTP/1.1 {status}\r\nContent-Type: {mime}\r\nAccept-Ranges: bytes\r\nContent-Length: {}\r\n", end - start);
+                if range.is_some() {
+                    head += &format!("Content-Range: bytes {}-{}/{}\r\n", start, end.saturating_sub(1), len);
+                }
+                head += "Connection: close\r\n\r\n";
+                if sock.write_all(head.as_bytes()).await.is_err() { return; }
+                let mut remaining = end - start;
+                let mut chunk = vec![0u8; 65536];
+                while remaining > 0 {
+                    let want = remaining.min(chunk.len() as u64) as usize;
+                    match stream.read(&mut chunk[..want]).await {
+                        Ok(0) => break,
+                        Ok(m) => {
+                            if sock.write_all(&chunk[..m]).await.is_err() { break; }
+                            remaining -= m as u64;
+                        }
+                        Err(_) => break,
+                    }
+                }
+            });
+        }
+    });
+    Ok(port)
+}
+
+#[tauri::command]
+async fn play_video(state: State<'_, AppState>, info_hash: String, file_id: usize) -> Result<String, String> {
+    let port = ensure_stream_server(&state).await?;
+    Ok(format!("http://127.0.0.1:{port}/stream/{info_hash}/{file_id}"))
+}
+
 pub fn run() {
     // Log panics to a file instead of silently dying (Android debugging).
     std::panic::set_hook(Box::new(|info| {
@@ -531,6 +610,7 @@ pub fn run() {
                 session: OnceCell::new(),
                 download_dir,
                 session_dir,
+            stream_port: std::sync::Mutex::new(None),
             });
             // Push live state to the UI once a second (progress, speeds, peers).
             let handle = app.handle().clone();
@@ -556,6 +636,7 @@ pub fn run() {
             add_torrent_paths,
             open_torrent_dialog,
             seed_dialog,
+            play_video,
             pause,
             resume,
             remove,

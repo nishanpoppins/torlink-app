@@ -180,3 +180,9 @@ button { font-family: var(--mono); }
   padding: 10px 20px; border-radius: 999px; font-size: 13px; font-weight: 600;
   z-index: 60; max-width: 90vw; text-align: center;
 }
+
+.player-overlay { background: rgba(5,4,9,.96); }
+.player-box { width: min(960px, 96vw); }
+.player-box video { width: 100%; max-height: 78vh; background: #000; border-radius: 12px; }
+.player-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 2px; }
+.play-btn { color: var(--bolt) !important; font-weight: 700; }

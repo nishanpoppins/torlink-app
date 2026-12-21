@@ -12,6 +12,7 @@
     openTorrentDialog: () => invoke('open_torrent_dialog'),
     addTorrentPaths: paths => invoke('add_torrent_paths', { paths }),
     seedDialog: () => invoke('seed_dialog'),
+    playVideo: (infoHash, fileId) => invoke('play_video', { infoHash, fileId }),
     pause: infoHash => invoke('pause', { infoHash }),
     resume: infoHash => invoke('resume', { infoHash }),
     remove: (infoHash, deleteFiles) => invoke('remove', { infoHash, deleteFiles }),

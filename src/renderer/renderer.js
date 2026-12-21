@@ -207,6 +207,8 @@ function torrentRow(t, { recent = false } = {}) {
     </div>
     ${detail}
     <div class="row-actions">
+      ${t.files.map((f, i) => /\.(mp4|mkv|webm|mov|m4v|avi)$/i.test(f.name)
+        ? `<button class="textbtn play-btn" data-act="play" data-hash="${t.infoHash}" data-file="${i}">▶ play while downloading</button>` : '').join('')}
       <button class="textbtn" data-act="pause" data-hash="${t.infoHash}">[p] ${t.paused ? 'resume' : 'pause'}</button>
       <button class="textbtn" data-act="reveal" data-path="${esc(t.files[0] ? `${t.path}/${t.files[0].path}` : t.path)}">[e] folder</button>
       <button class="textbtn" data-act="copy" data-magnet="${esc(t.magnetURI)}">[y] copy magnet</button>
@@ -232,6 +234,10 @@ async function torrentAction(act, data = {}) {
   const hash = data.hash || selTorrent;
   const t = torrents.find(x => x.infoHash === hash);
   try {
+    if (act === 'play') {
+      const url = await api.playVideo(hash, Number(data.file || 0));
+      showPlayer(url, t ? t.name : 'video');
+    }
     if (act === 'pause' && t) await (t.paused ? api.resume(hash) : api.pause(hash));
     if (act === 'reveal') await api.reveal(data.path || (t && t.path));
     if (act === 'copy') { await api.copy(data.magnet || (t && t.magnetURI)); toast('✓ magnet copied'); }
@@ -373,3 +379,17 @@ api.getState().then(state => { torrents = state.torrents || []; renderDownloads(
 
 showView('splash');
 search(''); // preload Latest so browse is instant
+
+// ---------- video player (stream while downloading) ----------
+function showPlayer(url, title) {
+  document.querySelector('#playerOverlay')?.remove();
+  const ov = document.createElement('div');
+  ov.id = 'playerOverlay';
+  ov.className = 'overlay player-overlay';
+  ov.innerHTML = `<div class="player-box">
+    <div class="player-head"><span>${esc(title)}</span><button class="textbtn" id="playerClose">✕ close</button></div>
+    <video controls autoplay playsinline src="${url}"></video>
+    <p class="dim">streaming while downloading — seeking may buffer until pieces arrive</p></div>`;
+  document.body.appendChild(ov);
+  ov.querySelector('#playerClose').onclick = () => { ov.querySelector('video').pause(); ov.remove(); };
+}
