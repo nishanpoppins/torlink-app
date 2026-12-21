@@ -46,3 +46,10 @@ body.android #browseBtn { background: var(--accent); color: #17102a; border-radi
   background: var(--accent); color: #17102a; font-family: inherit;
 }
 .onboard-skip { width: 100%; border: 0; background: transparent; color: var(--dim); padding: 14px; font-size: 15px; font-family: inherit; }
+
+body.android .tab svg { width: 24px; height: 24px; }
+body.android .tab { color: var(--dim); }
+body.android .tab.active { color: var(--bolt); background: transparent; }
+body.android .onboard-card .wordmark .logo-svg { width: min(320px, 78vw); margin: 0 auto 8px; }
+body.android .chip.active { background: var(--bolt); border-color: var(--bolt); }
+body.android .onboard-main, body.android #browseBtn { background: var(--bolt); }

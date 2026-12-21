@@ -29,6 +29,27 @@
     document.querySelector('#searchForm').requestSubmit();
   });
 
+  // ---- bottom menu: important tabs with brand icons ----
+  const icon = path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+  const tabs = [
+    ['home', 'Home', icon('<path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/>')],
+    ['downloads', 'Downloads', icon('<path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/>')],
+    ['seeding', 'Seeding', icon('<path d="M12 21v-8"/><path d="M12 13C12 8 8 5 3 5c0 5 3 8 9 8z"/><path d="M12 10c0-4 3-7 9-7 0 5-3 8-9 7z"/>')],
+    ['share', 'Share', icon('<circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.5 10.5 7-3M8.5 13.5l7 3"/>')],
+  ];
+  const nav = document.querySelector('#sideNav');
+  const old = [...nav.querySelectorAll('.nav-item')];
+  nav.innerHTML = tabs.map(([key, label, svg], i) =>
+    `<button class="nav-item tab${i === 0 ? ' active' : ''}" data-tab="${key}">${svg}<span>${label}</span></button>`).join('');
+  nav.addEventListener('click', e => {
+    const btn = e.target.closest('[data-tab]');
+    if (!btn) return;
+    nav.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === btn));
+    const key = btn.dataset.tab;
+    if (key === 'home') document.querySelector('#browseBtn')?.click();
+    else old.find(o => o.dataset.nav === key)?.click();
+  });
+
   // ---- onboarding: Get started -> teach on home -> Skip ----
   if (localStorage.getItem('torlink-onboarded')) return;
   const steps = [
