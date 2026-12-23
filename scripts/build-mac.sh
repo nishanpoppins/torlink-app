@@ -90,6 +90,8 @@ EOF
 )
 
 
+build_windows || echo "::warning::Windows build failed — continuing with Mac artifacts only"
+
 ls -lh dist/
 for DMG in dist/*.dmg; do
   DMG_SIZE_MB=$(du -m "$DMG" | awk '{print $1}')
