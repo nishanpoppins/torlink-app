@@ -22,10 +22,17 @@ use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_dialog::DialogExt;
 use tokio::sync::OnceCell;
 
-const TRACKERS: [&str; 3] = [
+const TRACKERS: [&str; 10] = [
     "udp://tracker.opentrackr.org:1337/announce",
     "udp://open.stealth.si:80/announce",
     "udp://tracker.torrent.eu.org:451/announce",
+    "udp://exodus.desync.com:6969/announce",
+    "udp://tracker.openbittorrent.com:6969/announce",
+    "udp://opentracker.i2p.rocks:6969/announce",
+    "https://tracker.opentrackr.org:1337/announce",
+    "https://tracker.tamersunion.org:443/announce",
+    "http://tracker.opentrackr.org:1337/announce",
+    "http://tracker.openbittorrent.com:80/announce",
 ];
 
 pub struct AppState {
@@ -47,6 +54,8 @@ impl AppState {
                         folder: Some(self.session_dir.clone()),
                     }),
                     fastresume: true,
+                    trackers: TRACKERS.iter().filter_map(|t| t.parse().ok()).collect(),
+                    peer_limit: Some(200),
                     // Android has no project directory for DHT persistence
                     // ("cannot determine project directory for com.rqbit.dht"),
                     // so run DHT without persistence there.

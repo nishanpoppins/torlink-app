@@ -2,14 +2,14 @@
   <img src="assets/logo.svg" alt="torlink" width="520">
 </p>
 
-# torlink — a friendly torrent client & magnet link downloader for Mac, Windows and Android
+# torlink — a friendly torrent client & magnet link downloader for Mac and Windows
 
 **No terminal. No PowerShell. No setup. Just open it, search, click, download.**
 
 [![Latest release](https://img.shields.io/github/v/release/nishanpoppins/torlink-app?label=release)](https://github.com/nishanpoppins/torlink-app/releases)
 [![Downloads](https://img.shields.io/github/downloads/nishanpoppins/torlink-app/total)](https://github.com/nishanpoppins/torlink-app/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Android-blue.svg)](#-download)
+[![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-blue.svg)](#-download)
 [![Built with Tauri](https://img.shields.io/badge/built%20with-Tauri%20%2B%20Rust-orange.svg)](https://tauri.app/)
 
 The original [torlink](https://github.com/baairon/torlink) is a sleek torrent finder that lives in your terminal — great for developers, but most people don't live in a terminal. **torlink** is the same idea as a normal desktop app: a lightweight BitTorrent client and magnet link downloader with a terminal-feel interface, real buttons, and mouse support. The whole app is only **~7 MB** — no bundled browser.
@@ -25,7 +25,6 @@ Grab the latest build from [**Releases**](https://github.com/nishanpoppins/torli
 | macOS — Apple Silicon (M1/M2/M3/M4) | `torlink_*_aarch64.dmg` | ✅ Available |
 | macOS — Intel | `torlink_*_x64.dmg` | ✅ Available |
 | Windows 10/11 (x64, portable `.exe` in a zip) | `torlink-*-windows-x64.zip` | ✅ Available in Releases |
-| Android (arm64 APK, sideload) | `torlink-*-android-arm64.zip` (contains the `.apk`) | ✅ Available in Releases |
 
 ### macOS install
 
@@ -43,9 +42,6 @@ That downloads the latest release for your Mac (Apple Silicon or Intel), install
 
 Unzip `torlink-*-windows-x64.zip` anywhere and double-click `torlink.exe` — it's portable, no installer. Windows SmartScreen may warn because the build is unsigned: click **More info → Run anyway**. It uses the Microsoft Edge WebView2 Runtime, which is preinstalled on Windows 11 and most Windows 10 PCs.
 
-### Android install
-
-Unzip `torlink-*-android-arm64.zip`, copy the `.apk` to your phone and open it. Allow **install unknown apps** for your browser/file manager when Android asks, then install. The APK is for arm64 phones (almost all modern Android devices).
 
 ## ✨ Features
 
@@ -86,7 +82,7 @@ Yes — free and open source under the [MIT license](LICENSE). No ads, no accoun
 The source code is right here and builds are made in public by GitHub Actions. The warnings are because the app isn't code-signed yet: macOS Gatekeeper asks on first launch (right-click → Open), and Windows SmartScreen shows “More info → Run anyway”. Signing certificates cost money every year; that's on the roadmap.
 
 **Where do downloads save?**
-On desktop, to `~/Downloads/torlink` (your Downloads folder, in a `torlink` subfolder). On Android, inside the app's own storage.
+On desktop, to `~/Downloads/torlink` (your Downloads folder, in a `torlink` subfolder). On inside the app's own storage.
 
 **Does it work on Intel Macs?**
 Yes — there's a separate Intel (`x64`) `.dmg` alongside the Apple Silicon (`aarch64`) one. Pick the one that matches your Mac (Apple menu → About This Mac).

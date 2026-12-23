@@ -202,7 +202,7 @@ function torrentRow(t, { recent = false } = {}) {
     : '<span class="state">↓</span>';
   const detail = recent
     ? `<div class="bar-line"><span>${fmtBytes(t.length)} · seeding ↑ ${fmtSpeed(t.uploadSpeed)} · •${t.numPeers}</span></div>`
-    : `<div class="bar-line">${blocks(t.progress, t.done)}<span>${pct}%&nbsp;&nbsp;${t.paused ? 'paused' : fmtSpeed(t.downloadSpeed)}&nbsp;&nbsp;•${t.numPeers}&nbsp;&nbsp;${t.done ? 'done' : fmtEta(t.timeRemaining)}</span></div>`;
+    : `<div class="bar-line">${blocks(t.progress, t.done)}<span>${pct}%&nbsp;&nbsp;${t.paused ? 'paused' : (!t.numPeers && !t.done ? 'finding peers…' : fmtSpeed(t.downloadSpeed))}&nbsp;&nbsp;•${t.numPeers}&nbsp;&nbsp;${t.done ? 'done' : fmtEta(t.timeRemaining)}</span></div>`;
   return `
   <div class="drow ${t.infoHash === selTorrent ? 'selected' : ''}" data-hash="${t.infoHash}">
     <div class="drow-top">

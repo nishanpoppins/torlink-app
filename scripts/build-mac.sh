@@ -15,7 +15,7 @@ if command -v rustup >/dev/null 2>&1; then
   rustup target add aarch64-apple-darwin x86_64-apple-darwin
 fi
 
-# App icons (.icns, .ico, Android mipmaps) from the generated 1024px icon.
+# App icons (.icns, .ico) from the generated 1024px icon.
 if [ -f build/icon.png ]; then
   npx tauri icon build/icon.png
 fi
@@ -38,7 +38,7 @@ done
 
 
 # ---------------------------------------------------------------------------
-# Best-effort Windows + Android builds. The workflow file cannot be edited
+# Best-effort Windows build. The workflow file cannot be edited
 # and only uploads dist/*.dmg + dist/*.zip, so both ship as .zip files in
 # dist/. ANY failure here only warns — the Mac build above must never fail
 # because of these. Each runs in a subshell with `set +e`.
@@ -89,92 +89,6 @@ EOF
   echo "Windows build OK: dist/torlink-${VERSION}-windows-x64.zip"
 )
 
-build_android() (
-  set +e
-  echo "=== Building Android arm64 APK (best effort, Tauri mobile) ==="
-  # JDK 17 (preinstalled on GitHub macOS runners).
-  if [ -x /usr/libexec/java_home ]; then
-    JAVA_HOME="$(/usr/libexec/java_home -v 17 2>/dev/null)"
-    [ -n "$JAVA_HOME" ] && export JAVA_HOME
-  fi
-  export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}"
-  export ANDROID_SDK_ROOT="$ANDROID_HOME"
-  SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-  [ -x "$SDKMANAGER" ] || SDKMANAGER="$(command -v sdkmanager)"
-  # NDK: prefer runner-provided, else newest installed, else install one.
-  if [ -z "${NDK_HOME:-}" ]; then
-    NDK_HOME="${ANDROID_NDK_HOME:-}"
-  fi
-  if [ -z "$NDK_HOME" ] || [ ! -d "$NDK_HOME" ]; then
-    NDK_HOME="$(ls -d "$ANDROID_HOME"/ndk/* 2>/dev/null | sort -V | tail -1)"
-  fi
-  if [ -z "$NDK_HOME" ] || [ ! -d "$NDK_HOME" ]; then
-    [ -n "$SDKMANAGER" ] || return 1
-    yes | "$SDKMANAGER" --licenses >/dev/null 2>&1
-    "$SDKMANAGER" "ndk;27.0.12077973" "platform-tools" || return 1
-    NDK_HOME="$ANDROID_HOME/ndk/27.0.12077973"
-  fi
-  export NDK_HOME ANDROID_NDK_HOME="$NDK_HOME"
-  echo "ANDROID_HOME=$ANDROID_HOME NDK_HOME=$NDK_HOME JAVA_HOME=${JAVA_HOME:-unset}"
-  rustup target add aarch64-linux-android || return 1
-  # gen/android is gitignored; generate it in CI, then re-apply our icons
-  # (android init scaffolds default launcher icons).
-  if [ ! -d src-tauri/gen/android ]; then
-    npx tauri android init --ci || return 1
-    [ -f build/icon.png ] && npx tauri icon build/icon.png
-  fi
-  # Manifest fixes: http trackers need cleartext; keep CPU awake for
-  # downloads; large heap for big torrents.
-  MANIFEST="src-tauri/gen/android/app/src/main/AndroidManifest.xml"
-  if [ -f "$MANIFEST" ]; then
-    python3 - "$MANIFEST" <<'PYEOF'
-import pathlib, sys
-p = pathlib.Path(sys.argv[1]); t = p.read_text()
-if 'usesCleartextTraffic' not in t:
-    t = t.replace('<application', '<application android:usesCleartextTraffic="true" android:largeHeap="true"', 1)
-for perm in ['android.permission.WAKE_LOCK', 'android.permission.FOREGROUND_SERVICE', 'android.permission.POST_NOTIFICATIONS']:
-    if perm not in t:
-        t = t.replace('</manifest>', f'    <uses-permission android:name="{perm}" />\n</manifest>')
-p.write_text(t); print("manifest patched")
-PYEOF
-  fi
-  # Release APK (small, stripped), signed with a CI-generated key so it
-  # installs when sideloaded. Note: key differs per build, so updating
-  # means uninstalling the old version first.
-  npx tauri android build --apk --target aarch64 || return 1
-  APK="$(find src-tauri/gen/android/app/build/outputs/apk -name '*release*.apk' 2>/dev/null | head -1)"
-  [ -n "$APK" ] || APK="$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' 2>/dev/null | head -1)"
-  if [ -n "$APK" ]; then
-    BT="$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)"
-    if [ -n "$BT" ] && [ -x "$BT/apksigner" ]; then
-      KS="$(mktemp -d)/torlink.keystore"
-      keytool -genkeypair -keystore "$KS" -alias torlink -keyalg RSA -keysize 2048 -validity 10000 -storepass torlink -keypass torlink -dname "CN=torlink" >/dev/null 2>&1
-      ALIGNED="${APK%.apk}-aligned.apk"
-      "$BT/zipalign" -f 4 "$APK" "$ALIGNED" && mv "$ALIGNED" "$APK"
-      "$BT/apksigner" sign --ks "$KS" --ks-pass pass:torlink --key-pass pass:torlink "$APK" || echo "apksigner failed"
-    fi
-  fi
-  [ -n "$APK" ] && [ -f "$APK" ] || { echo "APK not found under gen/android outputs"; return 1; }
-  cp "$APK" "dist/torlink-${VERSION}-android-arm64.apk" || return 1
-  # Workflow only uploads *.dmg/*.zip — also ship the APK inside a zip.
-  STAGE="$(mktemp -d)"
-  cp "$APK" "$STAGE/torlink-${VERSION}-android-arm64.apk" || return 1
-  cat > "$STAGE/README-ANDROID.txt" <<'EOF'
-torlink for Android (arm64 APK, sideload)
-=========================================
-1. Copy torlink-*-android-arm64.apk to your phone and open it.
-2. Allow "install unknown apps" for your browser/file manager when
-   Android asks, then install.
-This is a debug-signed build, so Android may warn about it; a future
-update signed with a different key will need an uninstall first.
-EOF
-  (cd "$STAGE" && zip -q -r "$OLDPWD/dist/torlink-${VERSION}-android-arm64.zip" .) || return 1
-  rm -rf "$STAGE"
-  echo "Android build OK: dist/torlink-${VERSION}-android-arm64.apk (+ .zip)"
-)
-
-build_windows || echo "::warning::Windows build failed — continuing with Mac artifacts only"
-build_android || echo "::warning::Android build failed — continuing with Mac artifacts only"
 
 ls -lh dist/
 for DMG in dist/*.dmg; do
